@@ -1,0 +1,73 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+
+@model PaginatedList<ConiferApp.Models.Conifer>
+@{ ViewData["Title"] = "Хвойні дерева"; }
+
+<h1>Хвойні дерева</h1>
+@if (SignInManager.IsSignedIn(User))
+{
+    <p><a asp-action="Create" class="btn btn-primary">Додати нове</a></p>
+}
+else
+{
+    <p class="text-muted">Увійдіть в систему для створення, редагування та видалення записів.</p>
+}
+
+<form asp-action="Index" method="get" class="mb-3">
+    <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" placeholder="Search..." class="form-control d-inline-block" style="width:200px;" />
+    <input type="submit" value="Search" class="btn btn-outline-primary" />
+    <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewData["NameSortParm"]" asp-route-currentFilter="@ViewData["CurrentFilter"]">Name @(ViewData["CurrentSort"]?.ToString() == "name_desc" ? "▼" : "▲")</a></th>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewData["HeightSortParm"]" asp-route-currentFilter="@ViewData["CurrentFilter"]">Height @(ViewData["CurrentSort"]?.ToString() == "height_desc" ? "▼" : ViewData["CurrentSort"]?.ToString() == "Height" ? "▲" : "")</a></th>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewData["AgeSortParm"]" asp-route-currentFilter="@ViewData["CurrentFilter"]">Age @(ViewData["CurrentSort"]?.ToString() == "age_desc" ? "▼" : ViewData["CurrentSort"]?.ToString() == "Age" ? "▲" : "")</a></th>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewData["SpeciesSortParm"]" asp-route-currentFilter="@ViewData["CurrentFilter"]">Species @(ViewData["CurrentSort"]?.ToString() == "species_desc" ? "▼" : ViewData["CurrentSort"]?.ToString() == "Species" ? "▲" : "")</a></th>
+            <th>Soil Type</th>
+            <th>Habitat Region</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Height</td>
+                <td>@item.Age</td>
+                <td>@item.Species!.Name</td>
+                <td>@item.SoilType!.Name</td>
+                <td>@item.HabitatRegion!.Name</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Деталі</a>
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Редагувати</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Видалити</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<nav>
+    <ul class="pagination">
+        <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+            <a class="page-link" asp-action="Index" asp-route-sortOrder="@ViewData["CurrentSort"]" asp-route-pageNumber="@(Model.PageIndex - 1)" asp-route-currentFilter="@ViewData["CurrentFilter"]">Previous</a>
+        </li>
+        @for (int i = 1; i <= Model.TotalPages; i++)
+        {
+            <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                <a class="page-link" asp-action="Index" asp-route-sortOrder="@ViewData["CurrentSort"]" asp-route-pageNumber="@i" asp-route-currentFilter="@ViewData["CurrentFilter"]">@i</a>
+            </li>
+        }
+        <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+            <a class="page-link" asp-action="Index" asp-route-sortOrder="@ViewData["CurrentSort"]" asp-route-pageNumber="@(Model.PageIndex + 1)" asp-route-currentFilter="@ViewData["CurrentFilter"]">Next</a>
+        </li>
+    </ul>
+</nav>
